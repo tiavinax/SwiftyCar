@@ -7,9 +7,12 @@ import HomePage from '@/views/HomePage.vue';
 import LoginPage from '@/views/LoginPage.vue'
 
 const routes: RouteRecordRaw[] = [
+  // --- Tiavina ------
   { path: '/', redirect: '/login' },
   { path: '/home', name: 'Home', component: HomePage, meta: { requiresAuth: true } },
   { path: '/login', name: 'Login', component: LoginPage },
+  // ------------------
+
 ];
 
 const router = createRouter({
