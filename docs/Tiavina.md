@@ -33,6 +33,14 @@ Page d'accueil : lit la collection `cars` dans Firestore.
 - [ ] Spinner pendant le chargement
 - [ ] Remplacer `/home` par cette page (avec `requiresAuth`)
 
+    |Champ	|Type| Exemple|
+    -----------------------
+    |marque	|string| Toyota|
+    |modele	|string| Land Cruiser|
+    |prixParJour	|number| 250000|
+    |image	|string| (URL, peut rester vide) https://...|
+    |disponible	|boolean| true|
+
 ## 3. Fiche voiture
 
 - [ ] Créer `src/views/VoitureDetailPage.vue`

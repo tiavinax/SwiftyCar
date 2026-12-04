@@ -1,7 +1,11 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
-import type { RouteRecordRaw } from 'vue-router';
+// ---- Tiavina
 import { utilisateurCourant } from '@/auth';
-
+import type { RouteRecordRaw } from 'vue-router';
+import VoituresPage from '@/views/VoituresPage.vue'
+import VoitureDetailPage from '@/views/VoitureDetailPage.vue'
+import InscriptionPage from '@/views/InscriptionPage.vue'
+// -------------
 
 import HomePage from '@/views/HomePage.vue';
 import LoginPage from '@/views/LoginPage.vue'
@@ -9,8 +13,10 @@ import LoginPage from '@/views/LoginPage.vue'
 const routes: RouteRecordRaw[] = [
   // --- Tiavina ------
   { path: '/', redirect: '/login' },
-  { path: '/home', name: 'Home', component: HomePage, meta: { requiresAuth: true } },
   { path: '/login', name: 'Login', component: LoginPage },
+  { path: '/inscription', name: 'Inscription', component: InscriptionPage },
+  { path: '/home', name: 'Home', component: VoituresPage, meta: { requiresAuth: true } },
+  { path: '/voiture/:id', name: 'VoitureDetail', component: VoitureDetailPage, meta: { requiresAuth: true } },
   // ------------------
 
 ];
@@ -24,7 +30,7 @@ router.beforeEach(async (to) => {
   const user = await utilisateurCourant()
 
   if (to.meta.requiresAuth && !user) return '/login'
-  if (to.path === '/login' && user) return '/home'
+  if ((to.path === '/login' || to.path === '/inscription') && user) return '/home'
 })
 
 export default router;

@@ -7,36 +7,17 @@
     </ion-header>
 
     <ion-content class="ion-padding">
-      <ion-input
-        v-model="email"
-        type="email"
-        label="Email"
-        label-placement="floating"
-        fill="outline"
-      />
-      <ion-input
-        v-model="motDePasse"
-        type="password"
-        label="Mot de passe"
-        label-placement="floating"
-        fill="outline"
-        class="ion-margin-top"
-      />
+      <ion-input v-model="email" type="email" label="Email" label-placement="floating" fill="outline" />
+      <ion-input v-model="motDePasse" type="password" label="Mot de passe" label-placement="floating" fill="outline"
+        class="ion-margin-top">
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
 
-      <ion-button
-        expand="block"
-        class="ion-margin-top"
-        :disabled="chargement"
-        @click="valider(signInWithEmailAndPassword)"
-      >
+      <ion-button expand="block" class="ion-margin-top" :disabled="chargement"
+        @click="valider(signInWithEmailAndPassword)">
         Se connecter
       </ion-button>
-      <ion-button
-        expand="block"
-        fill="outline"
-        :disabled="chargement"
-        @click="valider(createUserWithEmailAndPassword)"
-      >
+      <ion-button expand="block" fill="outline" router-link="/inscription">
         Créer un compte
       </ion-button>
     </ion-content>
@@ -48,12 +29,9 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
-  IonInput, IonButton, toastController,
+  IonInput, IonButton, toastController, IonInputPasswordToggle,
 } from '@ionic/vue'
-import {
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-} from 'firebase/auth'
+import { signInWithEmailAndPassword } from 'firebase/auth'
 import { auth } from '@/firebase'
 
 const router = useRouter()

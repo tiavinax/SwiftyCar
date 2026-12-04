@@ -22,6 +22,10 @@ const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
 
 // 3. Base NoSQL Firestore, avec cache local persistant (fonctionne hors ligne)
-export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-})
+export const db = initializeFirestore(
+  app,
+  {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  },
+  'default',
+)
