@@ -2,3 +2,5 @@
 node_modules
 dist
 install.sh
+package-lock.json
+package.json

@@ -6,6 +6,10 @@ import VoituresPage from '@/views/VoituresPage.vue'
 import VoitureDetailPage from '@/views/VoitureDetailPage.vue'
 import InscriptionPage from '@/views/InscriptionPage.vue'
 // -------------
+// ---- Celina
+import MesLocationsPage from '@/views/MesLocationsPage.vue'
+import ReservationPage from '@/views/ReservationPage.vue'
+// -------------
 
 import HomePage from '@/views/HomePage.vue';
 import LoginPage from '@/views/LoginPage.vue'
@@ -19,6 +23,10 @@ const routes: RouteRecordRaw[] = [
   { path: '/voiture/:id', name: 'VoitureDetail', component: VoitureDetailPage, meta: { requiresAuth: true } },
   // ------------------
 
+  // --- Celina ---
+  { path: '/mes-locations', name: 'MesLocations', component: MesLocationsPage, meta: { requiresAuth: true } },
+  { path: '/reservation/:id', name: 'Reservation', component: ReservationPage, meta: { requiresAuth: true } },
+  // --------------
 ];
 
 const router = createRouter({
