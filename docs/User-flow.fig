@@ -1,0 +1,16 @@
+flowchart TD
+    A[Ouverture de l'app] --> B{Session Firebase active ?}
+    B -- Non --> C[1. Connexion]
+    B -- Oui --> D[2. Liste des voitures]
+    C -- Identifiants valides --> D
+    C -- Erreur --> C1[Toast : message d'erreur] --> C
+    D -- Aucune voiture --> D1[État vide]
+    D -- Tap sur une voiture --> E[3. Fiche voiture]
+    E -- Voiture indisponible --> E1[Bouton Réserver désactivé]
+    E -- Choix des dates + Réserver --> F[Réservation créée]
+    F --> G[Notification locale de confirmation]
+    F --> H[4. Mes locations]
+    D -- Onglet Mes locations --> H
+    H -- Aucune réservation --> H1[État vide]
+    H -- Tap sur une location --> E
+    D -- Déconnexion --> C

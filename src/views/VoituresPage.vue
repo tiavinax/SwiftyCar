@@ -4,6 +4,9 @@
       <ion-toolbar>
         <ion-title>Voitures</ion-title>
         <ion-buttons slot="end">
+          <ion-button router-link="/mes-locations">
+            <ion-icon slot="icon-only" :icon="listOutline" />
+          </ion-button>
           <ion-button @click="deconnexion">
             <ion-icon slot="icon-only" :icon="logOutOutline" />
           </ion-button>
@@ -40,14 +43,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton,
   IonIcon, IonSpinner, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle,
-  IonCardContent, IonBadge, toastController,
+  IonCardContent, IonBadge, toastController, onIonViewWillEnter,
 } from '@ionic/vue'
-import { logOutOutline } from 'ionicons/icons'
+import { logOutOutline, listOutline } from 'ionicons/icons'
 import { collection, getDocs } from 'firebase/firestore'
 import { signOut } from 'firebase/auth'
 import { auth, db } from '@/firebase'
@@ -57,7 +60,10 @@ const router = useRouter()
 const voitures = ref<Voiture[]>([])
 const chargement = ref(true)
 
-onMounted(async () => {
+// Ionic garde les pages en mémoire : onIonViewWillEnter recharge la liste à chaque retour
+// (par exemple après une réservation, pour afficher « Indisponible »)
+onIonViewWillEnter(async () => {
+  chargement.value = true
   try {
     const snapshot = await getDocs(collection(db, 'cars'))
     voitures.value = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Voiture)
