@@ -1,2 +1,36 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+:root {
+  --ion-color-primary: #102b50;
+  --ion-color-primary-rgb: 16, 43, 80;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0b2140;
+  --ion-color-primary-tint: #1b3a66;
+  --swifty-blue: #102b50;
+  --swifty-accent: #d99a2b;
+  --swifty-ink: #16243a;
+  --swifty-muted: #64748b;
+  --swifty-surface: #fff;
+  --swifty-page: #f5f7fa;
+}
+
+body {
+  color: var(--swifty-ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+ion-toolbar {
+  --background: rgba(255, 255, 255, 0.96);
+  --color: var(--swifty-ink);
+}
+
+ion-tab-bar {
+  --background: #fff;
+  border-top: 1px solid #e3e8ee;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+ion-tab-button {
+  --color: #60738e;
+  --color-selected: var(--swifty-blue);
+  font-weight: 600;
+}

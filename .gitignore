@@ -2,3 +2,8 @@
 node_modules
 dist
 install.sh
+Maquette
+
+firebase-debug.log
+test-results/
+playwright-report/
