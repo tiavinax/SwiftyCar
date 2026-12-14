@@ -44,7 +44,7 @@ npm run build
 - Devis privés, comparaison, acceptation atomique et notification locale pendant que l’application écoute.
 - Première base d’annonces publiques modérées, d’administration et de question/réponse.
 
-Les notifications ne sont pas garanties lorsque l’application est fermée. Les fonctionnalités F22 à F25 ne sont pas dans le MVP ; F22 nécessite encore l’intégration native SQLite. Le déploiement n’est pas configuré.
+Les notifications ne sont pas garanties lorsque l’application est fermée. F22 met en cache localement les dernières demandes et les devis consultés avec SQLite sur Android ; les données en cache restent en lecture seule. La synchronisation et la vérification sur appareil restent à faire. Les fonctionnalités F23 à F25 ne sont pas dans le MVP. Le déploiement n’est pas configuré.
 
 ## APK Android
 

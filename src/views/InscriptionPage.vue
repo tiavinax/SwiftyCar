@@ -1,13 +1,13 @@
 <template>
   <ion-page>
-    <ion-header
+    <ion-header class="auth-header"
       ><ion-toolbar
         ><ion-buttons slot="start"><ion-back-button default-href="/login" /></ion-buttons
         ><ion-title>Créer un compte</ion-title></ion-toolbar
       ></ion-header
     >
     <ion-content class="ion-padding">
-      <main class="formulaire">
+      <main class="formulaire auth-form-panel">
         <p class="sur-titre">REJOIGNEZ SWIFTYCAR</p>
         <h1>Créer mon compte</h1>
         <p class="intro">Comparez des devis ou répondez aux demandes de location.</p>
@@ -47,22 +47,19 @@
               required
             />
           </template>
-          <ion-input
+          <AppField
             v-model="email"
             class="espace-champ"
             type="email"
             label="Adresse e-mail"
-            label-placement="stacked"
-            fill="outline"
+            inputmode="email"
             required
           />
-          <ion-input
+          <AppField
             v-model="motDePasse"
             class="espace-champ"
             type="password"
             label="Mot de passe (6 caractères minimum)"
-            label-placement="stacked"
-            fill="outline"
             required
             :minlength="6"
           />
@@ -93,6 +90,7 @@ import {
   IonToolbar,
 } from '@ionic/vue';
 import { creerCompte } from '@/services/comptes';
+import AppField from '@/components/AppField.vue';
 
 const router = useRouter();
 const role = ref<'client' | 'company'>('client');
@@ -135,35 +133,35 @@ async function inscrire() {
 <style scoped>
 .formulaire {
   width: min(100%, 480px);
-  margin: 32px auto;
+  margin: var(--space-8) auto;
 }
 .sur-titre {
-  color: var(--swifty-accent);
-  font-size: 0.75rem;
+  color: var(--swifty-info);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
 h1 {
-  margin: 8px 0;
+  margin: var(--space-2) 0;
   color: var(--swifty-ink);
-  font-size: 1.8rem;
+  font-size: 28px;
 }
 .intro {
-  margin: 0 0 28px;
+  margin: 0 0 var(--space-6);
   color: var(--swifty-muted);
   line-height: 1.5;
 }
 .espace-champ {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 .action {
-  margin-top: 24px;
+  margin-top: var(--space-6);
 }
 .erreur {
-  color: #a1261b;
+  color: var(--swifty-danger);
 }
 .lien-compte {
-  margin-top: 24px;
+  margin-top: var(--space-6);
   text-align: center;
 }
 </style>

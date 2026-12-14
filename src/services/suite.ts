@@ -24,12 +24,18 @@ export async function retirerDevis(id: string): Promise<void> {
     throw new Error('Ce devis ne peut plus être retiré.');
   await updateDoc(ref, { status: 'withdrawn' });
 }
-export async function demandesValidation(): Promise<{ id: string; [key: string]: unknown }[]> {
+export interface EntrepriseEnAttente {
+  id: string;
+  nom: string;
+  ville: string;
+  type: string;
+}
+export async function demandesValidation(): Promise<EntrepriseEnAttente[]> {
   const uid = await currentUid();
   const admin = await getDoc(doc(db, 'admins', uid));
   if (!admin.exists()) throw new Error('Accès réservé à l’administration.');
   const snap = await getDocs(query(collection(db, 'companies'), where('status', '==', 'pending')));
-  return snap.docs.map((x) => ({ id: x.id, ...x.data() }));
+  return snap.docs.map((x) => ({ id: x.id, ...x.data() }) as EntrepriseEnAttente);
 }
 export async function validerEntreprise(id: string, decision: 'approved' | 'rejected', motif = ''): Promise<void> {
   const uid = await currentUid();
@@ -65,10 +71,18 @@ export async function annoncesPubliques(): Promise<{ id: string; [key: string]: 
   const snap = await getDocs(query(collection(db, 'announcements'), where('status', '==', 'approved')));
   return snap.docs.map((x) => ({ id: x.id, ...x.data() }));
 }
-export async function mesAnnonces(): Promise<{ id: string; [key: string]: unknown }[]> {
+export interface AnnonceEntreprise {
+  id: string;
+  titre: string;
+  description: string;
+  ville: string;
+  prixParJour: number;
+  status: string;
+}
+export async function mesAnnonces(): Promise<AnnonceEntreprise[]> {
   const uid = await currentUid();
   const snap = await getDocs(query(collection(db, 'announcements'), where('companyId', '==', uid)));
-  return snap.docs.map((x) => ({ id: x.id, ...x.data() }));
+  return snap.docs.map((x) => ({ id: x.id, ...x.data() }) as AnnonceEntreprise);
 }
 export async function modererAnnonce(id: string, decision: 'approved' | 'rejected', motif = ''): Promise<void> {
   const uid = await currentUid();
@@ -112,11 +126,11 @@ export async function repondreQuestion(quoteId: string, text: string): Promise<v
   await updateDoc(ref, { reponse: text.trim(), answeredAt: serverTimestamp() });
 }
 
-export async function annoncesEnAttente(): Promise<{ id: string; [key: string]: unknown }[]> {
+export async function annoncesEnAttente(): Promise<AnnonceEntreprise[]> {
   const user = await currentUid();
   if (!(await getDoc(doc(db, 'admins', user))).exists()) throw new Error('Accès réservé à l’administration.');
   const snapshot = await getDocs(query(collection(db, 'announcements'), where('status', '==', 'pending')));
-  return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+  return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as AnnonceEntreprise);
 }
 
 export async function statutEntreprise(): Promise<string> {

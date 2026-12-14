@@ -9,7 +9,7 @@ const app = initializeApp({ apiKey: 'demo-api-key', authDomain: `${projectId}.fi
 const auth = getAuth(app)
 connectAuthEmulator(auth, 'http://127.0.0.1:9098', { disableWarnings: true })
 const db = getFirestore(app)
-connectFirestoreEmulator(db, '127.0.0.1', 8080)
+connectFirestoreEmulator(db, '127.0.0.1', 8085)
 
 try {
   await assert.rejects(getDoc(doc(db, 'requests', 'unknown')), denied)

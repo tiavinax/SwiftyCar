@@ -1,81 +1,75 @@
 <template>
-  <ion-page
-    ><ion-header
-      ><ion-toolbar
-        ><ion-title>Demandes ouvertes</ion-title
-        ><ion-buttons slot="end"
-          ><ion-button router-link="/voitures">Mes véhicules</ion-button
-          ><ion-button @click="sortir">Quitter</ion-button></ion-buttons
-        ></ion-toolbar
-      ></ion-header
-    ><ion-content class="ion-padding">
-      <ion-card v-for="quote in quotes.filter((item) => item.status === 'accepted')" :key="quote.id"
-        ><ion-card-header
-          ><ion-card-title>Devis accepté · {{ quote.entrepriseNom }}</ion-card-title
-          ><ion-card-subtitle>{{ quote.vehiculeNom }}</ion-card-subtitle></ion-card-header
-        ><ion-card-content
-          ><p v-if="contacts[quote.demandeId]">
-            Téléphone client :
-            <a :href="`tel:${contacts[quote.demandeId].telephone}`">{{ contacts[quote.demandeId].telephone }}</a> ·
-            {{ contacts[quote.demandeId].moyenPrefere }}
-          </p>
-          <p v-else>Chargement du contact privé…</p></ion-card-content
-        ></ion-card
-      >
-      <p v-if="erreur" role="alert">{{ erreur }}</p>
-      <p v-if="!items.length">{{ loading ? 'Chargement…' : 'Aucune demande ouverte.' }}</p>
-      <ion-card v-for="d in items" :key="d.id"
-        ><ion-card-header
-          ><ion-card-title>{{ d.depart }} → {{ d.destination }}</ion-card-title
-          ><ion-card-subtitle
-            >{{ d.dateDebut }} au {{ d.dateFin }} · {{ d.personnes }} personnes · {{ d.typeVoiture }}</ion-card-subtitle
-          ></ion-card-header
-        ><ion-card-content>
-          <template v-if="dejaRepondu(d.id)"
-            ><ion-note>Vous avez déjà envoyé un devis.</ion-note
-            ><template v-for="quote in devisDeDemande(d.id)" :key="quote.id"
-              ><ion-button v-if="quote.status === 'sent'" color="medium" fill="outline" @click="retirer(quote.id)"
-                >Retirer mon devis</ion-button
-              ></template
-            ></template
-          >
-          <form v-else @submit.prevent="envoyer(d)">
-            <ion-select v-model="voitures[d.id]" label="Véhicule"
-              ><ion-select-option v-for="v in vehicles" :key="v.id" :value="v"
-                >{{ v.marque }} {{ v.modele }} ({{ v.places }} places)</ion-select-option
-              ></ion-select
-            ><ion-input v-model.number="prix[d.id]" type="number" min="1" label="Prix total (Ar)" required /><ion-input
-              v-model="conditions[d.id]"
-              label="Conditions"
-            /><ion-button type="submit">Envoyer le devis</ion-button>
-          </form>
-        </ion-card-content></ion-card
-      ></ion-content
-    ></ion-page
-  >
+  <ion-page>
+    <ion-header><ion-toolbar><ion-title>Demandes ouvertes</ion-title></ion-toolbar></ion-header>
+    <ion-content>
+      <main class="page-content safe-bottom">
+        <PageHeader eyebrow="Espace loueur" title="Demandes ouvertes" subtitle="Répondez aux trajets qui correspondent à vos véhicules." />
+        <OfflineNotice />
+        <AppToast :message="erreur" color="danger" @dismiss="erreur = ''" />
+
+        <section v-if="quotes.some((item) => item.status === 'accepted')" class="accepted-section">
+          <div class="section-title"><p class="eyebrow">CONTACT DÉBLOQUÉ</p><h2>Devis acceptés</h2></div>
+          <ion-card v-for="quote in quotes.filter((item) => item.status === 'accepted')" :key="quote.id">
+            <ion-card-header><ion-card-title>{{ quote.entrepriseNom }} · {{ quote.vehiculeNom }}</ion-card-title></ion-card-header>
+            <ion-card-content>
+              <div v-if="contacts[quote.demandeId]" class="contact-card">
+                <div><p class="eyebrow">CLIENT</p><a :href="`tel:${contacts[quote.demandeId].telephone}`">{{ contacts[quote.demandeId].telephone }}</a></div>
+                <span>{{ contacts[quote.demandeId].moyenPrefere }}</span>
+              </div>
+              <p v-else>Chargement du contact privé…</p>
+            </ion-card-content>
+          </ion-card>
+        </section>
+
+        <LoadingSkeleton v-if="loading" />
+        <EmptyState v-else-if="!items.length" title="Aucune demande ouverte" description="Les nouvelles demandes des clients apparaîtront ici." />
+        <div v-else class="list-stack">
+          <RequestCard v-for="request in items" :key="request.id" :request="request">
+            <template v-if="dejaRepondu(request.id)">
+              <p class="already-sent">Vous avez déjà envoyé un devis pour ce trajet.</p>
+              <QuoteCard v-for="quote in devisDeDemande(request.id)" :key="quote.id" :quote="quote">
+                <div v-if="echanges[quote.id]" class="exchange">
+                  <p><strong>Question du client :</strong> {{ echanges[quote.id].question }}</p>
+                  <p v-if="echanges[quote.id].reponse"><strong>Votre réponse :</strong> {{ echanges[quote.id].reponse }}</p>
+                  <template v-else>
+                    <ion-textarea v-model="reponses[quote.id]" label="Votre réponse" label-placement="stacked" fill="outline" />
+                    <ion-button fill="outline" @click="repondre(quote.id)">Envoyer la réponse</ion-button>
+                  </template>
+                </div>
+                <ion-button v-if="quote.status === 'sent'" fill="clear" color="danger" @click="retirer(quote.id)">Retirer mon devis</ion-button>
+              </QuoteCard>
+            </template>
+            <form v-else class="quote-form" @submit.prevent="envoyer(request)">
+              <ion-select v-model="voitures[request.id]" label="Véhicule proposé" label-placement="stacked" fill="outline" required>
+                <ion-select-option v-for="vehicle in vehicles" :key="vehicle.id" :value="vehicle">{{ vehicle.marque }} {{ vehicle.modele }} · {{ vehicle.places }} places</ion-select-option>
+              </ion-select>
+              <ion-input v-model.number="prix[request.id]" type="number" min="1" label="Prix total (Ar)" label-placement="stacked" fill="outline" required />
+              <ion-input v-model="conditions[request.id]" label="Conditions (facultatif)" label-placement="stacked" fill="outline" />
+              <ion-button class="button-secondary" type="submit">Envoyer mon devis</ion-button>
+            </form>
+          </RequestCard>
+        </div>
+      </main>
+    </ion-content>
+  </ion-page>
 </template>
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
-import { signOut } from 'firebase/auth';
-import { auth } from '@/firebase';
-import { useRouter } from 'vue-router';
 import {
   IonPage,
   IonHeader,
   IonToolbar,
   IonTitle,
   IonContent,
-  IonButtons,
   IonButton,
   IonCard,
   IonCardHeader,
   IonCardTitle,
-  IonCardSubtitle,
   IonCardContent,
   IonSelect,
   IonSelectOption,
   IonInput,
-  IonNote,
+  IonTextarea,
 } from '@ionic/vue';
 import { mesVehicules } from '@/services/vehicules';
 import { demandesOuvertes, mesDevis, envoyerDevis, contactDemandeAcceptee } from '@/services/marketplace';
@@ -83,6 +77,13 @@ import { ecouterDevisAcceptes } from '@/services/notifications';
 import { lireEchangeDevis, repondreQuestion, retirerDevis } from '@/services/suite';
 import type { Unsubscribe } from 'firebase/firestore';
 import type { Demande, Devis, Vehicule } from '@/types';
+import AppToast from '@/components/AppToast.vue';
+import EmptyState from '@/components/EmptyState.vue';
+import LoadingSkeleton from '@/components/LoadingSkeleton.vue';
+import OfflineNotice from '@/components/OfflineNotice.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import QuoteCard from '@/components/QuoteCard.vue';
+import RequestCard from '@/components/RequestCard.vue';
 let arreterEcoute: Unsubscribe | undefined;
 const contacts = ref<Record<string, { telephone: string; moyenPrefere: string }>>({});
 const echanges = ref<Record<string, { question: string; reponse?: string }>>({});
@@ -98,8 +99,7 @@ async function rechargerDevis() {
     if (contact) contacts.value[quote.demandeId] = contact;
   }
 }
-const router = useRouter(),
-  items = ref<Demande[]>([]),
+const items = ref<Demande[]>([]),
   vehicles = ref<Vehicule[]>([]),
   quotes = ref<Devis[]>([]),
   loading = ref(true),
@@ -169,8 +169,82 @@ async function envoyer(d: Demande) {
   }
 }
 onUnmounted(() => arreterEcoute?.());
-async function sortir() {
-  await signOut(auth);
-  await router.replace('/login');
-}
 </script>
+
+<style scoped>
+.accepted-section {
+  margin-bottom: var(--space-8);
+}
+
+.section-title h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.section-title .eyebrow {
+  margin: 0 0 var(--space-1);
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--swifty-success-soft);
+}
+
+.contact-card .eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--swifty-success);
+}
+
+.contact-card a {
+  color: var(--swifty-navy);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.contact-card > span {
+  color: var(--swifty-muted);
+  font-size: 12px;
+}
+
+.already-sent {
+  margin: 0 0 var(--space-3);
+  color: var(--swifty-success);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.quote-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.quote-form ion-button {
+  justify-self: start;
+  margin-top: var(--space-3);
+}
+
+.exchange {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-field);
+  background: var(--swifty-info-soft);
+}
+
+.exchange p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.exchange p + p {
+  margin-top: var(--space-2);
+}
+
+.exchange ion-button {
+  margin-top: var(--space-2);
+}
+</style>

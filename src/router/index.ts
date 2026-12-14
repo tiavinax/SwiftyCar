@@ -10,10 +10,13 @@ import AjouterVoiturePage from '@/views/AjouterVoiturePage.vue';
 import AnnoncesPage from '@/views/AnnoncesPage.vue';
 import DemandesOuvertesPage from '@/views/DemandesOuvertesPage.vue';
 import InscriptionPage from '@/views/InscriptionPage.vue';
+import HomePage from '@/views/HomePage.vue';
 import LoginPage from '@/views/LoginPage.vue';
+import MesDevisPage from '@/views/MesDevisPage.vue';
 import MesAnnoncesPage from '@/views/MesAnnoncesPage.vue';
 import MesDemandesPage from '@/views/MesDemandesPage.vue';
 import MesLocationsPage from '@/views/MesLocationsPage.vue';
+import ProfilPage from '@/views/ProfilPage.vue';
 import MesVehiculesPage from '@/views/MesVehiculesPage.vue';
 import StatutEntreprisePage from '@/views/StatutEntreprisePage.vue';
 import VoitureDetailPage from '@/views/VoitureDetailPage.vue';
@@ -21,6 +24,7 @@ import VoituresPage from '@/views/VoituresPage.vue';
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/login' },
+  { path: '/bienvenue', name: 'Bienvenue', component: HomePage },
   { path: '/login', name: 'Login', component: LoginPage },
   { path: '/inscription', name: 'Inscription', component: InscriptionPage },
   { path: '/home', redirect: '/mes-demandes' },
@@ -36,7 +40,8 @@ const routes: RouteRecordRaw[] = [
     component: DemandesOuvertesPage,
     meta: { requiresAuth: true, role: 'company', approved: true },
   },
-  { path: '/admin', name: 'Admin', component: AdminPage, meta: { requiresAuth: true, role: 'admin' } },
+  { path: '/admin', name: 'Admin', component: AdminPage, meta: { requiresAuth: true, role: 'admin', section: 'validations' } },
+  { path: '/admin/moderation', name: 'Moderation', component: AdminPage, meta: { requiresAuth: true, role: 'admin', section: 'moderation' } },
   { path: '/annonces', name: 'Annonces', component: AnnoncesPage },
   {
     path: '/statut-entreprise',
@@ -51,6 +56,19 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, role: 'company', approved: true },
   },
   {
+    path: '/mes-annonces',
+    name: 'MesAnnonces',
+    component: MesAnnoncesPage,
+    meta: { requiresAuth: true, role: 'company', approved: true },
+  },
+  {
+    path: '/mes-devis',
+    name: 'MesDevis',
+    component: MesDevisPage,
+    meta: { requiresAuth: true, role: 'company', approved: true },
+  },
+  { path: '/profil', name: 'Profil', component: ProfilPage, meta: { requiresAuth: true } },
+  {
     path: '/vehicule/nouveau',
     name: 'AjouterVehicule',
     component: AjouterVehiculePage,
@@ -64,6 +82,7 @@ const routes: RouteRecordRaw[] = [
 ];
 const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes });
 router.beforeEach(async (to) => {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   const user = await utilisateurCourant();
   if (to.meta.requiresAuth && !user) return '/login';
   if (to.path === '/home' && user) {

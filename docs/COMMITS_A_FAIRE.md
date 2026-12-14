@@ -1,6 +1,19 @@
 # Commits à faire
 
-Le dépôt était déjà modifié avant cette tâche et se trouve sur `feature/route-mes-locations`, qui n'est pas une branche issue de `develop`. Pour préserver ce travail et éviter de commiter des suppressions préexistantes, créer/rebaser une branche propre depuis `develop`, puis sélectionner les changements de cette implémentation et commiter par fonctionnalité :
+La reprise a commencé avec un arbre propre sur `feature/platforme`, à la même révision que `develop`. L’index Git est en lecture seule dans cet environnement, donc les changements ci-dessous restent à commiter localement, séparément par fonctionnalité :
+
+```bash
+git add src/router/index.ts src/views/DemandesOuvertesPage.vue src/services/suite.ts
+git commit -m "Annonces et questions : compléter le parcours entreprise (F16-F21)"
+
+git add package.json package-lock.json src/services/cacheLocal.ts src/services/marketplace.ts README.md docs/CONFIGURATION_A_FAIRE.md docs/JOURNAL.md
+git commit -m "Cache : demandes et devis hors ligne avec SQLite (F22)"
+
+git add src/firebase.ts tests/rules.test.mjs
+git commit -m "Emulateur : aligner le port Firestore sur 8085"
+```
+
+Historique des fonctionnalités déjà présentes avant cette reprise :
 
 1. `Comptes : rôles et profils entreprise (F01-F04)`
 2. `Demandes : publication et consultation (F05-F06)`

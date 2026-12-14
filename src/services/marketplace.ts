@@ -14,12 +14,21 @@ import {
 
 import { utilisateurCourant } from '@/auth';
 import { db } from '@/firebase';
+import { enregistrerCache, lireCache } from '@/services/cacheLocal';
 import type { Devis, Demande } from '@/types';
 
 async function uid(): Promise<string> {
   const user = await utilisateurCourant();
   if (!user) throw new Error('Connectez-vous pour continuer.');
   return user.uid;
+}
+
+async function mettreEnCache<T extends { id: string }>(userId: string, scope: string, items: T[]): Promise<void> {
+  try {
+    await enregistrerCache(userId, scope, items);
+  } catch (error) {
+    console.warn('Cache SQLite indisponible.', error);
+  }
 }
 
 export interface NouvelleDemande extends Omit<Demande, 'id' | 'clientId' | 'status' | 'createdAt'> {
@@ -46,18 +55,30 @@ export async function publierDemande(input: NouvelleDemande): Promise<string> {
 
 export async function mesDemandes(): Promise<Demande[]> {
   const clientId = await uid();
-  const snap = await getDocs(query(collection(db, 'requests'), where('clientId', '==', clientId)));
-  return snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }) as Demande)
-    .sort((a, b) => b.dateDebut.localeCompare(a.dateDebut));
+  try {
+    const snap = await getDocs(query(collection(db, 'requests'), where('clientId', '==', clientId)));
+    const items = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }) as Demande)
+      .sort((a, b) => b.dateDebut.localeCompare(a.dateDebut));
+    await mettreEnCache(clientId, 'my-requests', items);
+    return items;
+  } catch {
+    return lireCache<Demande>(clientId, 'my-requests');
+  }
 }
 
 export async function demandesOuvertes(): Promise<Demande[]> {
-  await uid();
-  const snap = await getDocs(query(collection(db, 'requests'), where('status', '==', 'open')));
-  return snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }) as Demande)
-    .sort((a, b) => a.dateDebut.localeCompare(b.dateDebut));
+  const entrepriseId = await uid();
+  try {
+    const snap = await getDocs(query(collection(db, 'requests'), where('status', '==', 'open')));
+    const items = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }) as Demande)
+      .sort((a, b) => a.dateDebut.localeCompare(b.dateDebut));
+    await mettreEnCache(entrepriseId, 'open-requests', items);
+    return items;
+  } catch {
+    return lireCache<Demande>(entrepriseId, 'open-requests');
+  }
 }
 
 export type NouveauDevis = Omit<Devis, 'id' | 'clientId' | 'entrepriseId' | 'entrepriseNom' | 'status'>;
@@ -87,15 +108,28 @@ export async function envoyerDevis(input: NouveauDevis): Promise<void> {
 }
 
 export async function devisDeDemande(demandeId: string): Promise<Devis[]> {
-  await uid();
-  const snap = await getDocs(query(collection(db, 'quotes'), where('demandeId', '==', demandeId)));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Devis);
+  const userId = await uid();
+  const scope = `request-quotes:${demandeId}`;
+  try {
+    const snap = await getDocs(query(collection(db, 'quotes'), where('demandeId', '==', demandeId)));
+    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Devis);
+    await mettreEnCache(userId, scope, items);
+    return items;
+  } catch {
+    return lireCache<Devis>(userId, scope);
+  }
 }
 
 export async function mesDevis(): Promise<Devis[]> {
   const entrepriseId = await uid();
-  const snap = await getDocs(query(collection(db, 'quotes'), where('entrepriseId', '==', entrepriseId)));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Devis);
+  try {
+    const snap = await getDocs(query(collection(db, 'quotes'), where('entrepriseId', '==', entrepriseId)));
+    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Devis);
+    await mettreEnCache(entrepriseId, 'my-quotes', items);
+    return items;
+  } catch {
+    return lireCache<Devis>(entrepriseId, 'my-quotes');
+  }
 }
 
 export async function deciderDevis(id: string, decision: 'accepted' | 'rejected'): Promise<void> {

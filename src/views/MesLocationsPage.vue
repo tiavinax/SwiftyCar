@@ -10,37 +10,25 @@
     </ion-header>
 
     <ion-content>
-      <div v-if="chargement" class="ion-text-center ion-padding">
-        <ion-spinner />
-      </div>
-
-      <div v-else-if="reservations.length === 0" class="ion-text-center ion-padding">
-        Aucune réservation pour le moment.
-        <ion-button router-link="/home" class="ion-margin-top">Explorer les voitures</ion-button>
-      </div>
-
-      <ion-list v-else>
-        <ion-item v-for="r in reservations" :key="r.id">
-          <ion-label>
-            <h2>{{ r.carNom }}</h2>
-            <p>Du {{ r.dateDebut }} au {{ r.dateFin }}</p>
-          </ion-label>
-          <ion-badge slot="end" :color="r.statut === 'annulee' ? 'danger' : 'success'">
-            {{ r.statut === 'annulee' ? 'Annulée' : 'Confirmée' }}
-          </ion-badge>
-        </ion-item>
-      </ion-list>
+      <main class="page-content safe-bottom">
+        <PageHeader eyebrow="Mon activité" title="Mes locations" subtitle="Retrouvez le suivi de vos trajets confirmés." />
+        <OfflineNotice />
+        <LoadingSkeleton v-if="chargement" />
+        <EmptyState v-else-if="reservations.length === 0" title="Aucune location pour le moment" description="Les trajets confirmés apparaîtront ici.">
+          <ion-button class="button-secondary" router-link="/annonces">Découvrir les annonces</ion-button>
+        </EmptyState>
+        <ion-list v-else class="reservation-list">
+          <ion-item v-for="reservation in reservations" :key="reservation.id">
+            <ion-label>
+              <h2>{{ reservation.carNom }}</h2>
+              <p>Du {{ reservation.dateDebut }} au {{ reservation.dateFin }}</p>
+            </ion-label>
+            <StatusBadge slot="end" :status="reservation.statut === 'annulee' ? 'cancelled' : 'accepted'" />
+          </ion-item>
+        </ion-list>
+        <AppToast :message="erreur" color="danger" @dismiss="erreur = ''" />
+      </main>
     </ion-content>
-    <ion-tab-bar slot="bottom">
-      <ion-tab-button tab="voitures" href="/home">
-        <ion-icon :icon="carOutline" />
-        <ion-label>Voitures</ion-label>
-      </ion-tab-button>
-      <ion-tab-button tab="mes-locations" href="/mes-locations" selected>
-        <ion-icon :icon="listOutline" />
-        <ion-label>Mes locations</ion-label>
-      </ion-tab-button>
-    </ion-tab-bar>
   </ion-page>
 </template>
 
@@ -48,27 +36,29 @@
 import { ref } from 'vue'
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
-  IonSpinner, IonList, IonItem, IonLabel, IonBadge, IonButton, IonIcon,
-  IonTabBar, IonTabButton, toastController, onIonViewWillEnter,
+  IonList, IonItem, IonLabel, IonButton, onIonViewWillEnter,
 } from '@ionic/vue'
-import { carOutline, listOutline } from 'ionicons/icons'
 import { mesReservations } from '@/services/reservations'
 import type { Reservation } from '@/types'
+import AppToast from '@/components/AppToast.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import LoadingSkeleton from '@/components/LoadingSkeleton.vue'
+import OfflineNotice from '@/components/OfflineNotice.vue'
+import PageHeader from '@/components/PageHeader.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 
 const reservations = ref<Reservation[]>([])
 const chargement = ref(true)
+const erreur = ref('')
 
 // Ionic garde les pages en mémoire : onIonViewWillEnter recharge à chaque retour sur la page
 onIonViewWillEnter(async () => {
   chargement.value = true
+  erreur.value = ''
   try {
     reservations.value = await mesReservations()
   } catch {
-    const toast = await toastController.create({
-      message: 'Impossible de charger vos locations. Vérifiez votre connexion et réessayez.',
-      duration: 3000,
-    })
-    await toast.present()
+    erreur.value = 'Impossible de charger vos locations. Vérifiez votre connexion et réessayez.'
   } finally {
     chargement.value = false
   }

@@ -3,18 +3,18 @@
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button default-href="/home" /></ion-buttons>
-        <ion-title>Ajouter une voiture</ion-title>
+        <ion-title>Ajouter un véhicule</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
       <main class="contenu">
-        <p class="sur-titre">MA FLOTTE</p>
-        <h1>Nouvelle voiture</h1>
-        <p class="intro">Renseignez les informations du véhicule et ajoutez une photo.</p>
+        <p class="sur-titre">ESPACE LOUEUR</p>
+        <h1>Ajouter un véhicule</h1>
+        <p class="intro">Présentez le véhicule et son tarif aux clients.</p>
 
         <form @submit.prevent="enregistrer">
-          <section>
+          <section class="form-panel">
             <h2>Identification</h2>
             <div class="grille">
               <ion-input v-model="marque" label="Marque" label-placement="stacked" fill="outline"
@@ -28,7 +28,7 @@
             </div>
           </section>
 
-          <section>
+          <section class="form-panel">
             <h2>Caractéristiques et tarif</h2>
             <div class="grille">
               <ion-input v-model.number="prixParJour" type="number" inputmode="numeric" label="Prix par jour (Ar)"
@@ -52,9 +52,9 @@
             </div>
           </section>
 
-          <section>
+          <section class="form-panel">
             <h2>Photo principale</h2>
-            <p class="aide">JPG, PNG ou WebP. L’image sera compressée à 150 Ko maximum avant l’envoi.</p>
+            <p class="aide">JPG, PNG ou WebP. L’image est compressée automatiquement avant l’envoi.</p>
             <input ref="selecteurPhoto" class="champ-fichier" type="file" accept="image/jpeg,image/png,image/webp"
               @change="choisirPhoto" />
             <div class="photo-zone">
@@ -71,7 +71,7 @@
           </section>
 
           <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
-          <ion-button class="enregistrer" type="submit" expand="block" :disabled="chargement">
+          <ion-button class="enregistrer button-secondary" type="submit" expand="block" :disabled="chargement">
             <ion-spinner v-if="chargement" name="crescent" />
             {{ chargement ? 'Enregistrement en cours…' : 'Enregistrer la voiture' }}
           </ion-button>
@@ -182,18 +182,19 @@ async function enregistrer() {
 </script>
 
 <style scoped>
-.contenu { width: min(100%, 680px); margin: 24px auto 48px; }
-.sur-titre { color: var(--swifty-accent); font-size: .75rem; font-weight: 700; letter-spacing: .1em; }
-h1 { margin: 6px 0; color: var(--swifty-ink); font-size: 1.8rem; }
+.contenu { width: min(100%, 680px); margin: var(--space-6) auto var(--space-8); }
+.sur-titre { color: var(--swifty-info); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+h1 { margin: var(--space-2) 0; color: var(--swifty-ink); font-size: 28px; }
 .intro, .aide { color: var(--swifty-muted); line-height: 1.5; }
-section { margin-top: 30px; }
-h2 { margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid #d7dee7; color: var(--swifty-ink); font-size: 1.1rem; }
-.grille { display: grid; grid-template-columns: 1fr; gap: 16px; }
+section { margin-top: var(--space-4); }
+h2 { margin: 0 0 var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--swifty-border); color: var(--swifty-ink); font-size: 16px; }
+.grille { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
 .champ-fichier { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.photo-zone { display: flex; align-items: center; gap: 18px; margin-top: 12px; padding: 16px; border: 1px dashed #aeb9c8; background: #fff; }
-.photo-zone img, .photo-vide { width: 112px; height: 84px; object-fit: cover; background: #eef2f6; }
-.photo-vide { display: grid; place-items: center; color: var(--swifty-muted); font-size: 2rem; }
-.photo-zone p { margin: 4px 0 10px; color: var(--swifty-muted); font-size: .9rem; }
-.erreur { margin: 20px 0 0; color: #a1261b; line-height: 1.45; }
-.enregistrer { margin-top: 24px; }
+.photo-zone { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); padding: var(--space-4); border: 1px dashed var(--swifty-muted); border-radius: var(--radius-card); background: var(--swifty-surface); }
+.photo-zone img, .photo-vide { width: 112px; height: 84px; border-radius: var(--radius-field); object-fit: cover; background: var(--swifty-page); }
+.photo-vide { display: grid; place-items: center; color: var(--swifty-muted); font-size: 28px; }
+.photo-zone p { margin: var(--space-1) 0 var(--space-3); color: var(--swifty-muted); font-size: 12px; }
+.erreur { margin: var(--space-4) 0 0; color: var(--swifty-danger); line-height: 1.45; }
+.enregistrer { margin-top: var(--space-6); }
+@media (min-width: 560px) { .grille { grid-template-columns: 1fr 1fr; } }
 </style>

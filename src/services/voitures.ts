@@ -99,7 +99,7 @@ export async function ajouterVoiture(donnees: NouvelleVoiture, fichier: File): P
       where('immatriculation', '==', plaque),
     ),
   )
-  if (!doublons.empty) throw new Error('Cette immatriculation existe déjà dans votre flotte.')
+  if (!doublons.empty) throw new Error('Cette immatriculation est déjà utilisée par un véhicule de votre compte.')
 
   const photo = await compresserPhoto(fichier)
   const photoData = await convertirEnDataUrl(photo)

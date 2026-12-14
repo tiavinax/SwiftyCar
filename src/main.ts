@@ -1,4 +1,7 @@
 import { IonicVue } from '@ionic/vue';
+import { Capacitor } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { createApp } from 'vue';
 
 import App from './App.vue';
@@ -23,7 +26,15 @@ import '@ionic/vue/css/display.css';
 /* Theme variables */
 import './theme/variables.css';
 
-const app = createApp(App).use(IonicVue).use(router);
+const app = createApp(App).use(IonicVue, { mode: 'md' }).use(router);
+
+if (Capacitor.isNativePlatform()) {
+  const navy = getComputedStyle(document.documentElement).getPropertyValue('--swifty-navy').trim();
+  void StatusBar.setStyle({ style: Style.Light });
+  void StatusBar.setBackgroundColor({ color: navy });
+  void Keyboard.addListener('keyboardWillShow', () => document.body.classList.add('keyboard-open'));
+  void Keyboard.addListener('keyboardWillHide', () => document.body.classList.remove('keyboard-open'));
+}
 
 router.isReady().then(() => {
   app.mount('#app');

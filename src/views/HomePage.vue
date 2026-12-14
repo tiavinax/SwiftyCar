@@ -1,61 +1,118 @@
 <template>
   <ion-page>
-    <ion-header :translucent="true">
-      <ion-toolbar>
-        <ion-title>Blank</ion-title>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content :fullscreen="true">
-      <ion-header collapse="condense">
-        <ion-toolbar>
-          <ion-title size="large">Blank</ion-title>
-        </ion-toolbar>
-      </ion-header>
-
-      <div id="container">
-        <strong>Ready to create an app?</strong>
-        <p>
-          Start with Ionic
-          <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components"
-            >UI Components</a
-          >
-        </p>
-      </div>
+    <ion-content>
+      <main class="welcome-page">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><strong>SwiftyCar</strong></div>
+        <section class="welcome-hero">
+          <p class="eyebrow">VOS TRAJETS, EN TOUTE SIMPLICITÉ</p>
+          <h1>Trouvez le bon véhicule pour votre prochain trajet.</h1>
+          <p>Comparez les offres de loueurs vérifiés à Madagascar, échangez en privé et choisissez le devis qui vous convient.</p>
+          <div class="hero-actions">
+            <ion-button class="button-secondary" router-link="/inscription">Créer un compte</ion-button>
+            <ion-button fill="outline" router-link="/login">Se connecter</ion-button>
+          </div>
+        </section>
+        <section class="welcome-feature">
+          <div class="feature-icon" aria-hidden="true"><ion-icon :icon="carOutline" /></div>
+          <div><h2>Comparez en toute confiance</h2><p>Les entreprises sont validées et votre numéro reste privé jusqu’à votre choix.</p></div>
+        </section>
+        <ion-button fill="clear" router-link="/annonces">Explorer les annonces</ion-button>
+      </main>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { IonButton, IonContent, IonIcon, IonPage } from '@ionic/vue';
+import { carOutline } from 'ionicons/icons';
 </script>
 
 <style scoped>
-#container {
-  text-align: center;
-
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+.welcome-page {
+  min-height: 100%;
+  padding: max(var(--space-6), env(safe-area-inset-top)) var(--space-6) var(--space-8);
 }
 
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
-}
-
-#container p {
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--swifty-navy);
   font-size: 16px;
-  line-height: 22px;
-
-  color: #8c8c8c;
-
-  margin: 0;
 }
 
-#container a {
-  text-decoration: none;
+.brand-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--swifty-amber);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.welcome-hero {
+  margin-top: 18vh;
+}
+
+h1 {
+  max-width: 560px;
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.welcome-hero > p:not(.eyebrow) {
+  max-width: 500px;
+  font-size: 16px;
+}
+
+.hero-actions {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.welcome-feature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--swifty-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.feature-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: var(--radius-field);
+  background: var(--swifty-info-soft);
+  color: var(--swifty-navy);
+  font-size: 24px;
+}
+
+.welcome-feature h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.welcome-feature p {
+  margin-bottom: 0;
+  font-size: 12px;
+}
+
+@media (min-width: 700px) {
+  .welcome-page {
+    width: min(100%, 760px);
+    margin-inline: auto;
+  }
+
+  .hero-actions {
+    display: flex;
+  }
 }
 </style>

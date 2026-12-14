@@ -5,22 +5,19 @@
         <aside class="panneau-marque">
           <div class="marque"><span class="symbole" aria-hidden="true">S</span><strong>SwiftyCar</strong></div>
           <div class="promesse">
-            <h2>La flotte de votre agence, suivie au quotidien.</h2>
-            <p>Voitures, entretiens et échéances au même endroit — consultables même sans connexion après synchronisation.</p>
+            <p class="sur-titre">LE BON TRAJET COMMENCE ICI</p>
+            <h2>Trouvez la voiture qu’il vous faut.</h2>
+            <p>Comparez les offres de loueurs près de vous et choisissez en toute confiance.</p>
+            <div class="promesse-points"><span>Loueurs vérifiés</span><span>Devis privés</span><span>Prix en Ariary</span></div>
           </div>
-          <div class="aperçu" aria-label="Exemple de véhicules de la flotte">
-            <div class="aperçu-entete"><span>Aperçu de la flotte</span><span>Prix / jour</span></div>
-            <div class="ligne"><span><b>Toyota Hilux</b><small>4521 TBA · 2019</small></span><span>250 000 Ar</span><em class="disponible">Disponible</em></div>
-            <div class="ligne"><span><b>Hyundai Tucson</b><small>1187 TBE · 2021</small></span><span>220 000 Ar</span><em class="loue">En location</em></div>
-            <div class="ligne"><span><b>Suzuki Swift</b><small>7302 TBC · 2018</small></span><span>120 000 Ar</span><em class="entretien">En entretien</em></div>
-          </div>
-          <footer><span>© 2026 SwiftyCar</span><span>Antananarivo, Madagascar</span></footer>
+          <footer><span>© SwiftyCar</span><span>Madagascar</span></footer>
         </aside>
 
         <main class="panneau-formulaire">
-          <section class="formulaire">
+          <section class="formulaire form-panel">
+            <p class="sur-titre">BON RETOUR</p>
             <h1>Connexion</h1>
-            <p class="intro">Accédez à l’espace de gestion de votre agence.</p>
+            <p class="intro">Connectez-vous pour suivre vos demandes et vos offres.</p>
 
             <form novalidate @submit.prevent="connecter">
               <div class="champ" :class="{ invalide: erreurs.email }">
@@ -59,7 +56,7 @@
             </form>
 
             <div class="creation-compte">
-              <span>Nouvelle agence de location ?</span>
+              <span>Pas encore de compte ?</span>
               <router-link to="/inscription" class="lien">Créer un compte</router-link>
             </div>
             <p class="note-securite">Connectez-vous avec l’adresse e-mail utilisée lors de votre inscription.</p>
@@ -133,74 +130,311 @@ async function connecter() {
 </script>
 
 <style scoped>
-.connexion-page { --background: #fff; }
-.connexion { min-height: 100%; display: grid; grid-template-columns: minmax(380px, 42%) 1fr; color: #16243a; font-family: 'IBM Plex Sans', Arial, sans-serif; }
-.panneau-marque { position: relative; display: flex; flex-direction: column; min-height: 100vh; padding: 56px 64px; color: #fff; background: #102b50; }
-.marque { display: flex; align-items: center; gap: 10px; font-size: 19px; }
-.marque strong { font-weight: 600; }
-.symbole { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #fff; color: #d99a2b; font-size: 17px; }
-.promesse { margin-top: auto; max-width: 470px; }
-.promesse h2 { margin: 0; font-size: clamp(30px, 3vw, 38px); line-height: 1.18; }
-.promesse p { margin: 18px 0 0; color: #d2dce9; font-size: 16px; line-height: 1.55; }
-.aperçu { margin-top: 48px; border: 1px solid #405777; }
-.aperçu-entete, .ligne { display: grid; grid-template-columns: minmax(0, 1fr) 105px 105px; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #344d70; }
-.aperçu-entete { color: #b9c8da; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-.aperçu-entete span:last-child { grid-column: 2 / 4; text-align: right; }
-.ligne:last-child { border-bottom: 0; }
-.ligne > span:nth-child(2) { color: #e4eaf1; font-size: 12px; text-align: right; white-space: nowrap; }
-.ligne b, .ligne small { display: block; }
-.ligne b { font-size: 13px; font-weight: 500; }
-.ligne small { margin-top: 4px; color: #a8b8cc; font-size: 11px; }
-.ligne em { font-size: 12px; font-style: normal; text-align: right; white-space: nowrap; }
-.disponible { color: #a8d7b8; }.loue { color: #b9cbe4; }.entretien { color: #f0c77a; }
-.panneau-marque > footer { display: flex; justify-content: space-between; margin-top: 56px; color: #a8b8cc; font-size: 12px; }
-.panneau-formulaire { position: relative; display: flex; min-height: 100vh; flex-direction: column; }
-.formulaire { width: min(420px, calc(100% - 48px)); margin: auto; }
-h1 { margin: 0; color: #16243a; font-size: 30px; line-height: 1.25; }
-.intro { margin: 8px 0 32px; color: #475569; font-size: 16px; line-height: 1.5; }
-.champ { display: flex; flex-direction: column; }
-.champ + .champ { margin-top: 20px; }
-label { margin-bottom: 8px; color: #16243a; font-size: 14px; font-weight: 600; }
-.label-rangee { display: flex; justify-content: space-between; align-items: baseline; }
-.actions-mot-de-passe { display: flex; gap: 14px; }
-input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #c5cdd8; border-radius: 2px; background: #fff; color: #16243a; font: inherit; font-size: 16px; }
-input::placeholder { color: #8a96a8; }
-input:focus { border-color: #102b50; outline: 3px solid rgb(16 43 80 / 14%); }
-input:disabled { background: #f1f4f7; }
-.champ.invalide input { border-color: #b42318; }
-.erreur-champ, .erreur-connexion { margin: 7px 0 0; color: #a1261b; font-size: 13px; line-height: 1.4; }
-.erreur-connexion { margin: 18px 0 0; padding: 12px 14px; border: 1px solid #f1b8b2; background: #fef3f2; }
-.lien { color: #102b50; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.discret { align-self: flex-start; margin-bottom: 8px; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 13px; }
-.action { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: 10px; margin-top: 28px; border: 1px solid #102b50; border-radius: 2px; background: #102b50; color: #fff; cursor: pointer; font: inherit; font-weight: 600; }
-.action:hover { background: #0b2140; }
-.action:disabled { cursor: wait; opacity: .8; }
-.indicateur { width: 17px; height: 17px; border: 2px solid #b9c8da; border-top-color: #fff; border-radius: 50%; animation: tourner .8s linear infinite; }
-@keyframes tourner { to { transform: rotate(360deg); } }
-.creation-compte { display: flex; align-items: baseline; gap: 8px; margin-top: 32px; padding-top: 24px; border-top: 1px solid #e3e8ee; color: #475569; font-size: 14px; }
-.note-securite { margin-top: 18px; color: #64748b; font-size: 13px; line-height: 1.5; }
-.message-reinitialisation { margin: 16px 0 0; color: #23553a; font-size: 13px; line-height: 1.45; }
-.pied-desktop { display: flex; justify-content: space-between; padding: 24px 48px; color: #64748b; font-size: 12px; }
-.pied-desktop a { color: #102b50; font-weight: 600; }
-@media (max-width: 800px) {
-  .connexion { display: block; }
-  .panneau-marque { min-height: 176px; height: 176px; padding: 24px 24px 18px; }
-  .promesse { display: block; margin-top: 14px; }
-  .promesse h2, .aperçu, .panneau-marque > footer { display: none; }
-  .promesse p { margin: 0; font-size: 14px; }
-  .panneau-formulaire { min-height: calc(100vh - 176px); padding: 0 0 24px; }
-  .formulaire { margin: 24px auto; }
-  h1 { font-size: 26px; }
-  .intro { margin-bottom: 20px; font-size: 15px; }
-  .champ + .champ { margin-top: 16px; }
-  .oubli { display: none; }
-  input { height: 52px; }
-  .action { min-height: 52px; margin-top: 22px; }
-  .creation-compte { margin-top: 24px; padding-top: 18px; justify-content: center; flex-wrap: wrap; }
-  .pied-desktop { display: none; }
+.connexion-page {
+  --background: var(--swifty-page);
 }
-@media (max-width: 390px) {
-  .formulaire { width: calc(100% - 40px); }
-  .creation-compte { font-size: 13px; }
+
+.connexion {
+  display: grid;
+  min-height: 100%;
+  grid-template-columns: minmax(320px, 42%) 1fr;
+  color: var(--swifty-ink);
+}
+
+.panneau-marque {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  padding: var(--space-8);
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  background: var(--swifty-navy);
+  color: white;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 16px;
+}
+
+.symbole {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--swifty-amber);
+  color: var(--swifty-ink);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.promesse {
+  max-width: 420px;
+  margin: auto 0;
+}
+
+.sur-titre {
+  color: var(--swifty-amber);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.promesse h2 {
+  margin: var(--space-2) 0;
+  color: white;
+  font-size: 28px;
+}
+
+.promesse p:not(.sur-titre) {
+  color: #e1e8f1;
+  font-size: 16px;
+}
+
+.promesse-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.promesse-points span {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: var(--radius-round);
+  color: white;
+  font-size: 12px;
+}
+
+.panneau-marque > footer {
+  display: flex;
+  justify-content: space-between;
+  color: #e1e8f1;
+  font-size: 12px;
+}
+
+.panneau-formulaire {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-8);
+}
+
+.formulaire {
+  width: min(440px, 100%);
+  margin: auto;
+  padding: var(--space-8);
+}
+
+.formulaire h1 {
+  margin: 0;
+}
+
+.intro {
+  margin: var(--space-2) 0 var(--space-6);
+  font-size: 14px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+}
+
+.champ + .champ {
+  margin-top: var(--space-4);
+}
+
+label {
+  margin-bottom: var(--space-2);
+  color: var(--swifty-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.label-rangee {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.actions-mot-de-passe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--swifty-border);
+  border-radius: var(--radius-field);
+  background: white;
+  color: var(--swifty-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+input::placeholder {
+  color: var(--swifty-muted);
+}
+
+input:focus-visible {
+  border-color: var(--swifty-navy);
+  outline: 3px solid rgb(16 41 77 / 14%);
+}
+
+.champ.invalide input {
+  border-color: var(--swifty-danger);
+}
+
+.erreur-champ,
+.erreur-connexion {
+  margin: var(--space-2) 0 0;
+  color: var(--swifty-danger);
+  font-size: 12px;
+}
+
+.erreur-connexion {
+  border-radius: var(--radius-field);
+  background: var(--swifty-danger-soft);
+  padding: var(--space-3);
+}
+
+.lien {
+  color: var(--swifty-navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.discret {
+  min-height: 48px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-badge);
+  background: transparent;
+  color: var(--swifty-navy);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.action {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--swifty-amber);
+  color: var(--swifty-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.action:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.indicateur {
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgb(23 32 51 / 28%);
+  border-top-color: var(--swifty-ink);
+  border-radius: var(--radius-round);
+  animation: tourner 0.8s linear infinite;
+}
+
+@keyframes tourner {
+  to { transform: rotate(360deg); }
+}
+
+.creation-compte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--swifty-border);
+  color: var(--swifty-muted);
+  font-size: 14px;
+}
+
+.note-securite {
+  margin-bottom: 0;
+  font-size: 12px;
+}
+
+.message-reinitialisation {
+  border-radius: var(--radius-field);
+  background: var(--swifty-success-soft);
+  color: var(--swifty-success);
+  padding: var(--space-3);
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .connexion {
+    display: block;
+  }
+
+  .panneau-marque {
+    min-height: auto;
+    padding: max(var(--space-6), env(safe-area-inset-top)) var(--space-6) var(--space-8);
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  }
+
+  .promesse {
+    margin-top: var(--space-6);
+  }
+
+  .promesse h2 {
+    font-size: 22px;
+  }
+
+  .promesse p:not(.sur-titre) {
+    margin-bottom: 0;
+    font-size: 14px;
+  }
+
+  .promesse-points,
+  .panneau-marque > footer {
+    display: none;
+  }
+
+  .panneau-formulaire {
+    min-height: auto;
+    padding: 0 var(--space-4) var(--space-6);
+  }
+
+  .formulaire {
+    position: relative;
+    margin: calc(-1 * var(--space-4)) auto 0;
+    padding: var(--space-6);
+  }
+}
+
+@media (max-width: 380px) {
+  .actions-mot-de-passe {
+    gap: 0;
+  }
+
+  .creation-compte {
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
 }
 </style>

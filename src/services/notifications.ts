@@ -30,7 +30,7 @@ export async function notifierReservation(nomVoiture: string): Promise<void> {
   await afficherNotification(`Réservation confirmée : ${nomVoiture}`);
 }
 export async function notifierAjoutVoiture(nomVoiture: string): Promise<void> {
-  await afficherNotification(`${nomVoiture} a été ajoutée à votre flotte.`);
+  await afficherNotification(`${nomVoiture} a été ajouté à vos véhicules.`);
 }
 
 async function afficherNotification(message: string): Promise<void> {

@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--swifty-blue, #0759e8);
+  color: var(--swifty-navy);
   text-align: center;
 }
 
@@ -42,14 +42,14 @@
 }
 
 .window {
-  fill: #dbeafe;
+  fill: var(--swifty-info-soft);
   stroke: currentColor;
   stroke-linejoin: round;
   stroke-width: 5;
 }
 
 .wheel {
-  fill: #fff;
+  fill: var(--swifty-white);
   stroke: currentColor;
   stroke-width: 7;
 }
@@ -63,7 +63,7 @@ strong {
 
 span {
   margin-top: 0.55rem;
-  color: #173665;
+  color: var(--swifty-navy);
   font-size: 0.95rem;
 }
 </style>
