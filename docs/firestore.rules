@@ -1,21 +1,149 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Voitures : lecture pour tout utilisateur connecté,
-    // modification autorisée seulement pour le champ "disponible"
-    match /cars/{carId} {
-      allow read: if request.auth != null;
-      allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['disponible']);
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function role(value) { return signedIn() && userDoc().role == value; }
+    function company(companyId) { return get(/databases/$(database)/documents/companies/$(companyId)).data; }
+    function ownsCompany(companyId) {
+      return signedIn() && role('company') && userDoc().companyId == companyId
+        && company(companyId).ownerId == request.auth.uid;
+    }
+    function approvedCompany() {
+      return role('company') && company(userDoc().companyId).status == 'approved';
+    }
+    function admin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Réservations : chacun crée et lit uniquement les siennes
-    match /rentals/{rentalId} {
-      allow create: if request.auth != null
-        && request.resource.data.userId == request.auth.uid;
-      allow read: if request.auth != null
-        && resource.data.userId == request.auth.uid;
+    match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email','role','companyId'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role in ['client','company']
+        && (request.resource.data.role == 'client' && !('companyId' in request.resource.data)
+          || request.resource.data.role == 'company' && request.resource.data.companyId == uid
+          && getAfter(/databases/$(database)/documents/companies/$(uid)).data.ownerId == uid);
+      allow update, delete: if false;
     }
+    match /companies/{companyId} {
+      allow read: if ownsCompany(companyId) || admin();
+      allow create: if signedIn() && companyId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.companyId == companyId
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['nom','type','ville','telephone','ownerId','status','createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.nom is string && request.resource.data.ville is string
+        && request.resource.data.telephone is string;
+      allow update: if ownsCompany(companyId)
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom','type','ville','telephone'])
+        || admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','refusalReason']);
+      allow delete: if false;
+      match /vehicles/{vehicleId} {
+        allow read: if role('client') || ownsCompany(companyId);
+        allow create: if ownsCompany(companyId) && company(companyId).status == 'approved'
+          && request.resource.data.companyId == companyId
+          && request.resource.data.photoData is string
+          && request.resource.data.photoData.size() <= 275000;
+        allow update: if ownsCompany(companyId) && company(companyId).status == 'approved'
+          && request.resource.data.companyId == companyId
+          && request.resource.data.photoData is string
+          && request.resource.data.photoData.size() <= 275000;
+        allow delete: if ownsCompany(companyId) && company(companyId).status == 'approved';
+      }
+    }
+    match /publicCompanies/{companyId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && companyId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/companies/$(companyId)).data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['nom','type','ville','telephone','ownerId']);
+      allow update: if ownsCompany(companyId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.keys().hasOnly(['nom','type','ville','telephone','ownerId']);
+      allow delete: if false;
+    }
+
+    match /requests/{requestId} {
+      allow create: if role('client') && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['clientId','depart','destination','dateDebut','dateFin','personnes','typeVoiture','chauffeur','budget','conditions','status','createdAt'])
+        && request.resource.data.status == 'open'
+        && request.resource.data.depart is string && request.resource.data.destination is string
+        && request.resource.data.dateDebut is string && request.resource.data.dateFin is string
+        && request.resource.data.personnes is int && request.resource.data.personnes >= 1
+        && request.resource.data.dateFin >= request.resource.data.dateDebut;
+      allow read: if signedIn() && (resource.data.clientId == request.auth.uid
+        || approvedCompany() && resource.data.status == 'open');
+      allow update: if signedIn() && resource.data.clientId == request.auth.uid
+        && resource.data.status == 'open'
+        && request.resource.data.status in ['open','awarded','cancelled']
+        && (!('acceptedQuoteId' in request.resource.data) || request.resource.data.status == 'awarded')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','acceptedQuoteId','depart','destination','dateDebut','dateFin','personnes','typeVoiture','chauffeur','budget','conditions'])
+        && (request.resource.data.status != 'awarded' || getAfter(/databases/$(database)/documents/quotes/$(request.resource.data.acceptedQuoteId)).data.status == 'accepted'
+          && getAfter(/databases/$(database)/documents/quotes/$(request.resource.data.acceptedQuoteId)).data.demandeId == requestId);
+      allow delete: if false;
+    }
+    match /privateContacts/{requestId} {
+      allow create: if role('client') && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['clientId','telephone','moyenPrefere']);
+      allow read: if signedIn() && (resource.data.clientId == request.auth.uid
+        || resource.data.chosenCompanyId == request.auth.uid);
+      allow update: if signedIn() && resource.data.clientId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['telephone','moyenPrefere','chosenCompanyId'])
+        && (!('chosenCompanyId' in request.resource.data)
+          || request.resource.data.chosenCompanyId == resource.data.chosenCompanyId
+          || getAfter(/databases/$(database)/documents/quotes/$(requestId + '_' + request.resource.data.chosenCompanyId)).data.status == 'accepted');
+      allow delete: if false;
+    }
+    match /quotes/{quoteId} {
+      allow create: if approvedCompany() && quoteId == request.resource.data.demandeId + '_' + request.auth.uid
+        && request.resource.data.entrepriseId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['demandeId','clientId','entrepriseId','entrepriseNom','vehiculeId','vehiculeNom','photoData','prixTotal','carburant','kilometrage','caution','chauffeur','conditions','validite','status','createdAt'])
+        && request.resource.data.photoData is string && request.resource.data.photoData.size() <= 275000
+        && request.resource.data.prixTotal is int && request.resource.data.prixTotal > 0
+        && request.resource.data.status == 'sent'
+        && get(/databases/$(database)/documents/requests/$(request.resource.data.demandeId)).data.status == 'open';
+      allow read: if signedIn() && (resource.data.clientId == request.auth.uid
+        || resource.data.entrepriseId == request.auth.uid);
+      allow update: if signedIn() && (
+        (resource.data.clientId == request.auth.uid
+          && resource.data.status == 'sent'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['accepted','rejected']
+          && (request.resource.data.status != 'accepted' || getAfter(/databases/$(database)/documents/requests/$(resource.data.demandeId)).data.status == 'awarded'))
+        || (resource.data.entrepriseId == request.auth.uid && resource.data.status == 'sent'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','prixTotal','carburant','kilometrage','caution','chauffeur','conditions','validite'])
+          && request.resource.data.status in ['sent','withdrawn']));
+      allow delete: if false;
+    }
+    match /announcements/{id} {
+      allow read: if resource.data.status == 'approved' || signedIn() && resource.data.companyId == request.auth.uid || admin();
+      allow create: if approvedCompany() && request.resource.data.companyId == request.auth.uid && request.resource.data.status == 'pending';
+      allow update: if signedIn() && resource.data.companyId == request.auth.uid
+        && company(request.auth.uid).status == 'approved'
+        && request.resource.data.status == 'pending'
+        || admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','refusalReason']);
+      allow delete: if false;
+    }
+    match /decisions/{id} { allow read: if admin() || signedIn() && resource.data.companyId == request.auth.uid; allow create: if admin(); allow update, delete: if false; }
+    match /messages/{quoteId} {
+      allow read: if signedIn() && (resource.data.clientId == request.auth.uid || resource.data.entrepriseId == request.auth.uid);
+      allow create: if role('client') && request.resource.data.clientId == request.auth.uid
+        && exists(/databases/$(database)/documents/quotes/$(quoteId))
+        && get(/databases/$(database)/documents/quotes/$(quoteId)).data.clientId == request.auth.uid
+        && request.resource.data.demandeId == get(/databases/$(database)/documents/quotes/$(quoteId)).data.demandeId
+        && request.resource.data.entrepriseId == get(/databases/$(database)/documents/quotes/$(quoteId)).data.entrepriseId
+        && request.resource.data.keys().hasOnly(['quoteId','demandeId','clientId','entrepriseId','question','createdAt'])
+        && request.resource.data.question is string && request.resource.data.question.size() <= 500;
+      allow update: if signedIn() && resource.data.entrepriseId == request.auth.uid
+        && !('reponse' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reponse','answeredAt'])
+        && request.resource.data.reponse is string && request.resource.data.reponse.size() <= 500;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
   }
 }

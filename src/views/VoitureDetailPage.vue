@@ -2,106 +2,99 @@
   <ion-page>
     <ion-header>
       <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/home" />
-        </ion-buttons>
-        <ion-title>{{ voiture ? `${voiture.marque} ${voiture.modele}` : 'Voiture' }}</ion-title>
+        <ion-buttons slot="start"><ion-back-button default-href="/home" /></ion-buttons>
+        <ion-title>{{ voiture ? `${voiture.marque} ${voiture.modele}` : 'Fiche voiture' }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
-      <div v-if="chargement" class="ion-text-center">
-        <ion-spinner />
-      </div>
-
-      <p v-else-if="!voiture" class="ion-text-center">Voiture introuvable.</p>
-
-      <template v-else>
-        <img v-if="voiture.image" :src="voiture.image" :alt="`${voiture.marque} ${voiture.modele}`" />
-        <h2>{{ voiture.marque }} {{ voiture.modele }}</h2>
-        <p>{{ voiture.prixParJour }} Ar / jour</p>
-        <ion-badge :color="voiture.disponible ? 'success' : 'medium'">
-          {{ voiture.disponible ? 'Disponible' : 'Indisponible' }}
-        </ion-badge>
-
-        <div v-if="voiture.disponible" class="ion-margin-top">
-          <ion-input v-model="dateDebut" type="date" label="Début" label-placement="stacked" fill="outline" />
-          <ion-input v-model="dateFin" type="date" label="Fin" label-placement="stacked" fill="outline"
-            class="ion-margin-top" />
-          <p v-if="nbJours > 0">Total : {{ nbJours }} jour(s), soit {{ total }} Ar</p>
-          <ion-button expand="block" :disabled="reservationEnCours" @click="reserverVoiture">
-            Réserver
-          </ion-button>
+      <main class="contenu">
+        <div v-if="chargement" class="etat" role="status"><ion-spinner /><p>Chargement de la fiche…</p></div>
+        <div v-else-if="erreur" class="etat erreur" role="alert">
+          <p>{{ erreur }}</p><ion-button router-link="/home" fill="outline">Retour à ma flotte</ion-button>
         </div>
-        <p v-else class="ion-margin-top">Cette voiture n'est pas disponible.</p>
-      </template>
+        <template v-else-if="voiture">
+          <img class="photo" :src="voiture.photoData || voiture.photoUrl || voiture.image" :alt="`${voiture.marque} ${voiture.modele}`" />
+          <div class="titre">
+            <div>
+              <p class="sur-titre">FICHE VÉHICULE</p>
+              <h1>{{ voiture.marque }} {{ voiture.modele }}</h1>
+              <p class="prix">{{ voiture.prixParJour.toLocaleString('fr-FR') }} Ar <span>/ jour</span></p>
+            </div>
+            <ion-badge :color="couleurStatut(voiture.statut)">{{ libelleStatut(voiture.statut) }}</ion-badge>
+          </div>
+
+          <section>
+            <h2>Caractéristiques</h2>
+            <dl>
+              <div><dt>Année</dt><dd>{{ voiture.annee }}</dd></div>
+              <div><dt>Immatriculation</dt><dd>{{ voiture.immatriculation }}</dd></div>
+              <div><dt>Places</dt><dd>{{ voiture.places }}</dd></div>
+              <div><dt>Transmission</dt><dd>{{ voiture.transmission === 'manuelle' ? 'Manuelle' : 'Automatique' }}</dd></div>
+              <div><dt>Carburant</dt><dd>{{ voiture.carburant }}</dd></div>
+              <div><dt>Kilométrage</dt><dd>{{ voiture.kilometrage.toLocaleString('fr-FR') }} km</dd></div>
+            </dl>
+          </section>
+          <ion-button router-link="/home" fill="outline">Retour à ma flotte</ion-button>
+        </template>
+      </main>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons,
-  IonBackButton, IonSpinner, IonBadge, IonInput, IonButton, toastController,
+  IonBackButton, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonPage,
+  IonSpinner, IonTitle, IonToolbar, onIonViewWillEnter,
 } from '@ionic/vue'
-import { doc, getDoc } from 'firebase/firestore'
-import { db } from '@/firebase'
-import { reserver } from '@/services/reservations'
-import { notifierReservation } from '@/services/notifications'
+
+import { voitureParId } from '@/services/voitures'
 import type { Voiture } from '@/types'
 
 const route = useRoute()
-const router = useRouter()
 const voiture = ref<Voiture | null>(null)
 const chargement = ref(true)
-const dateDebut = ref('')
-const dateFin = ref('')
-const reservationEnCours = ref(false)
+const erreur = ref('')
 
-const nbJours = computed(() => {
-  if (!dateDebut.value || !dateFin.value) return 0
-  const ms = new Date(dateFin.value).getTime() - new Date(dateDebut.value).getTime()
-  return ms >= 0 ? Math.round(ms / 86400000) + 1 : 0
-})
-const total = computed(() => nbJours.value * (voiture.value?.prixParJour ?? 0))
+function libelleStatut(statut: Voiture['statut']) {
+  return statut === 'maintenance' ? 'En entretien' : statut === 'louee' ? 'Louée' : 'Disponible'
+}
 
-onMounted(async () => {
+function couleurStatut(statut: Voiture['statut']) {
+  return statut === 'maintenance' ? 'warning' : statut === 'louee' ? 'medium' : 'success'
+}
+
+onIonViewWillEnter(async () => {
+  chargement.value = true
+  erreur.value = ''
   try {
-    const id = route.params.id as string
-    const snap = await getDoc(doc(db, 'cars', id))
-    if (snap.exists()) {
-      voiture.value = { id: snap.id, ...snap.data() } as Voiture
-    }
+    voiture.value = await voitureParId(String(route.params.id))
+    if (!voiture.value) erreur.value = 'Cette voiture est introuvable dans votre flotte.'
+  } catch {
+    erreur.value = 'Impossible de charger cette fiche. Vérifiez votre connexion et réessayez.'
   } finally {
     chargement.value = false
   }
 })
-
-async function afficher(texte: string) {
-  const toast = await toastController.create({ message: texte, duration: 2500 })
-  await toast.present()
-}
-
-async function reserverVoiture() {
-  if (!voiture.value) return
-
-  const aujourdhui = new Date().toISOString().slice(0, 10)
-  if (!dateDebut.value || !dateFin.value) return afficher('Choisis les deux dates.')
-  if (dateDebut.value < aujourdhui) return afficher('La date de début est passée.')
-  if (dateFin.value < dateDebut.value) return afficher('La date de fin est avant le début.')
-
-  reservationEnCours.value = true
-  try {
-    await reserver(voiture.value.id, dateDebut.value, dateFin.value)
-    await notifierReservation(`${voiture.value.marque} ${voiture.value.modele}`)
-    await afficher('Réservation confirmée !')
-    router.replace('/mes-locations')
-  } catch (e: any) {
-    await afficher(e.message ?? 'Erreur de réservation')
-  } finally {
-    reservationEnCours.value = false
-  }
-}
 </script>
+
+<style scoped>
+.contenu { width: min(100%, 900px); margin: 16px auto 40px; }
+.photo { display: block; width: 100%; max-height: 430px; object-fit: cover; background: #edf1f5; }
+.titre { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 24px 0; }
+.sur-titre { margin: 0 0 6px; color: var(--swifty-accent); font-size: .75rem; font-weight: 700; letter-spacing: .1em; }
+h1 { margin: 0; color: var(--swifty-ink); font-size: 1.8rem; }
+.prix { margin: 8px 0 0; color: var(--swifty-ink); font-size: 1.25rem; font-weight: 700; }
+.prix span { color: var(--swifty-muted); font-size: .95rem; font-weight: 400; }
+section { margin: 30px 0; }
+h2 { padding-bottom: 10px; border-bottom: 1px solid #d7dee7; color: var(--swifty-ink); font-size: 1.1rem; }
+dl { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+dl div { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #e5e9ef; }
+dt { color: var(--swifty-muted); }
+dd { margin: 0; color: var(--swifty-ink); font-weight: 600; text-align: right; }
+.etat { display: grid; min-height: 220px; justify-items: center; align-content: center; gap: 12px; color: var(--swifty-muted); text-align: center; }
+.erreur { color: #9f261d; }
+@media (min-width: 700px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
